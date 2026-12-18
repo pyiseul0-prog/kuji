@@ -219,7 +219,10 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 .sb2 button{flex:1}
 .red{background:rgba(240,68,82,.16);color:#ff6b78}
 .cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
-.cnt label{display:flex;align-items:center;gap:8px;background:var(--g50);border-radius:14px;padding:6px 8px 6px 12px;font-weight:600;color:var(--g700)}
+.cnt .cc{position:relative;display:flex;align-items:center;gap:8px;background:var(--g50);border-radius:14px;padding:6px 8px 6px 12px;font-weight:600;color:var(--g700)}
+.cx{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--g200);color:var(--g700);font-size:16px;line-height:28px;font-weight:600;z-index:1}
+.cx:active{background:var(--g400)}
+.cadd{min-height:46px;border-radius:14px;background:var(--bluel);color:var(--bluet);font-weight:600;font-size:14px}
 .cnt input{width:100%;font:inherit;font-size:16px;padding:7px 4px;border:1px solid var(--g200);border-radius:9px;background:var(--g100);color:var(--ink);text-align:center;-webkit-user-select:text;user-select:text}
 .tot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:var(--g600)}
 .tot b{color:var(--ink);font-size:19px;font-weight:700}
@@ -347,7 +350,7 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 <p class="d">첫 화면에 나오는 문구예요. 줄을 바꾸면 그대로 보여요.</p>
 <div class="fld"><textarea id="title" rows="2" aria-label="쿠지 제목"></textarea></div>
 <h3>판 크기</h3>
-<p class="d">상마다 몇 장씩 넣을지 정해요. 0장이면 그 상은 빠져요. 바꾼 구성은 새 판을 시작할 때 적용돼요.</p>
+<p class="d">상마다 몇 장씩 넣을지 정해요. "상 추가"로 K상, L상…을 더하고, ×로 상을 뺄 수 있어요. 바꾼 구성은 새 판을 시작할 때 적용돼요.</p>
 <div class="cnt" id="cnt"></div>
 <div class="tot"><span>총 <b id="ctot">70</b>장 <span id="cdiff"></span></span><button class="ub" id="capply">이 구성으로 새 판 시작</button></div>
 <h3>1회 참여 금액</h3>
@@ -398,19 +401,21 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
-const fresh=()=>{const cnt={};for(const l of LET)cnt[l]=C.counts[l]|0;return{pool:LET.flatMap(l=>Array(cnt[l]).fill(l)),opened:{},cnt}};
+const fresh=()=>{const cnt={};for(const l of L())cnt[l]=C.counts[l]|0;return{pool:L().flatMap(l=>Array(cnt[l]).fill(l)),opened:{},cnt}};
 const fix=s=>{if(s&&Array.isArray(s.pool)&&s.opened){if(!s.cnt)s.cnt={...DEFC};if(s.lo==null&&!s.pool.length)s.lo=1;return s}return null};
-const T=()=>LET.reduce((a,l)=>a+(S.cnt[l]|0),0);
-const PR=()=>LET.filter(l=>S.cnt[l]>0).map(l=>[l,S.cnt[l]]);
-const ctot=()=>LET.reduce((a,l)=>a+(C.counts[l]|0),0);
+const T=()=>Object.values(S.cnt).reduce((a,n)=>a+(n|0),0);
+const PR=()=>Object.entries(S.cnt).filter(([,n])=>n>0);
+const ctot=()=>L().reduce((a,l)=>a+(C.counts[l]|0),0);
 let S,C={price:13000,names:{},imgs:{},bg:[],v:2,title:DEFT,counts:{...DEFC}},muted=false;
 try{muted=localStorage.getItem(MKEY)==='1'}catch(e){}
 try{const c=JSON.parse(localStorage.getItem(CKEY));if(c){C={...C,...c};if(!c.v){if(C.price===10000)C.price=13000;C.v=2}}}catch(e){}
+if(!Array.isArray(C.letters)||!C.letters.length)C.letters=[...LET];
+const L=()=>C.letters,ABC='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveC=()=>{try{localStorage.setItem(CKEY,JSON.stringify(C));return true}catch(e){toast('저장 공간이 부족해요. 사진 수를 줄여주세요');return false}};
 const load=()=>{try{return fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){}return null};
-const nm=l=>C.names[l]||DEFN[l];
-const pic=l=>C.imgs[l]?`<img src="${esc(C.imgs[l])}" alt="">`:art(KIND[l]);
+const nm=l=>C.names[l]||DEFN[l]||'상품';
+const pic=l=>C.imgs[l]?`<img src="${esc(C.imgs[l])}" alt="">`:art(KIND[l]||'badge');
 const left=l=>S.pool.filter(x=>x===l).length;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
@@ -425,7 +430,7 @@ function go(id){
   if(id==='set')drawSet();
 }
 function drawStart(){
-  let items=[...C.bg.map(u=>`<img src="${esc(u)}" alt="">`),...LET.filter(l=>C.imgs[l]).map(pic)];
+  let items=[...C.bg.map(u=>`<img src="${esc(u)}" alt="">`),...L().filter(l=>C.imgs[l]).map(pic)];
   if(!items.length)items=['fig','mug','acr','key','badge','towel','stk'].map(art);
   const row=Array.from({length:Math.max(7,items.length)},(_,i)=>`<span>${items[i%items.length]}</span>`).join('');
   $('mq').innerHTML=row+row;
@@ -661,13 +666,24 @@ function shrink(file,o={}){return new Promise((res,rej)=>{const u=URL.createObje
 function drawSet(){
   $('price').value=C.price;
   $('title').value=C.title??DEFT;
-  $('cnt').innerHTML=LET.map(l=>`<label>${l}<input type="number" inputmode="numeric" min="0" max="200" data-c="${l}" value="${C.counts[l]|0}" aria-label="${l}상 장수"></label>`).join('');cinfo();
-  $('pf').innerHTML=[...LET,'LO'].map(l=>`<div class="fld"><div class="lb"${l==='LO'?' style="font-size:10px;line-height:1.05;text-align:center"':''}>${l==='LO'?'LAST<br>ONE':l}</div><input type="text" id="nm-${l}" value="${esc(nm(l))}" aria-label="${l===`LO`?`라스트원`:l}상 이름"><div class="th">${pic(l)}</div><label class="ub">사진<input type="file" accept="image/*" data-l="${l}" aria-label="${l===`LO`?`라스트원`:l}상 사진"></label>${C.imgs[l]?`<button class="db" data-del="${l}">지우기</button>`:''}</div>`).join('');
+  $('cnt').innerHTML=L().map(l=>`<div class="cc">${l}<input type="number" inputmode="numeric" min="0" max="200" data-c="${l}" value="${C.counts[l]|0}" aria-label="${l}상 장수">${L().length>1?`<button type="button" class="cx" data-x="${l}" aria-label="${l}상 빼기">×</button>`:''}</div>`).join('')+(L().length<ABC.length?'<button type="button" class="cadd" id="cadd">+ 상 추가</button>':'');cinfo();
+  $('pf').innerHTML=[...L(),'LO'].map(l=>`<div class="fld"><div class="lb"${l==='LO'?' style="font-size:10px;line-height:1.05;text-align:center"':''}>${l==='LO'?'LAST<br>ONE':l}</div><input type="text" id="nm-${l}" value="${esc(nm(l))}" aria-label="${l===`LO`?`라스트원`:l}상 이름"><div class="th">${pic(l)}</div><label class="ub">사진<input type="file" accept="image/*" data-l="${l}" aria-label="${l===`LO`?`라스트원`:l}상 사진"></label>${C.imgs[l]?`<button class="db" data-del="${l}">지우기</button>`:''}</div>`).join('');
   $('lgth').innerHTML=logoHTML();$('chth').innerHTML=chrHTML();$('lgdel').hidden=!C.logo;$('chdel').hidden=!C.chr;
   $('bgs').innerHTML=C.bg.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button data-bg="${i}" aria-label="이미지 지우기">×</button></div>`).join('');
 }
-function cinfo(){const t=ctot(),same=LET.every(l=>(C.counts[l]|0)===(S.cnt[l]|0));$('ctot').textContent=t;$('cdiff').textContent=same?'· 지금 판과 같아요':'· 새 판부터 적용돼요';$('capply').disabled=!t}
+function cinfo(){const t=ctot(),same=L().length===Object.keys(S.cnt).length&&L().every(l=>l in S.cnt&&(C.counts[l]|0)===(S.cnt[l]|0));$('ctot').textContent=t;$('cdiff').textContent=same?'· 지금 판과 같아요':'· 새 판부터 적용돼요';$('capply').disabled=!t}
 $('title').addEventListener('input',e=>{C.title=e.target.value;saveC()});
+$('cnt').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');
+  if(x){const l=x.dataset.x;C.letters=L().filter(k=>k!==l);delete C.counts[l];saveC();drawSet();return}
+  if(e.target.closest('#cadd')){
+    // next free letter after the last one (I and O are skipped), else the first free one
+    const free=[...ABC].filter(k=>!L().includes(k)),last=ABC.indexOf(L().reduce((a,k)=>ABC.indexOf(k)>ABC.indexOf(a)?k:a,L()[0]));
+    const nl=free.find(k=>ABC.indexOf(k)>last)||free[0];if(!nl)return;
+    C.letters=[...L(),nl].sort((a,b)=>ABC.indexOf(a)-ABC.indexOf(b));C.counts[nl]=1;saveC();drawSet();
+    document.querySelector(`[data-c="${nl}"]`)?.focus();
+  }
+});
 $('cnt').addEventListener('change',e=>{const l=e.target.dataset.c;if(!l)return;const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));e.target.value=v;C.counts[l]=v;saveC();cinfo()});
 $('capply').addEventListener('click',()=>{if(!ctot()){toast('1장 이상 넣어주세요');return}openDlg()});
 function openDlg(){$('dp').textContent=`지금까지 뽑은 결과가 모두 지워지고, ${ctot()}장으로 새 판이 섞여요.`;$('dlg').hidden=false;$('dno').focus()}
