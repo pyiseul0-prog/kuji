@@ -84,6 +84,10 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 .bd{position:absolute;left:2px;bottom:-8px;width:40px;height:40px;border-radius:50%;background:#191a20;border:3px solid #f5c33b;box-shadow:0 0 0 2px #272930,0 4px 8px rgba(0,0,0,.4);display:grid;place-content:center;font-weight:700;font-size:17px;line-height:.95;text-align:center;color:#fff;z-index:2}
 .bd small{font-size:8px;line-height:1;color:#fff}
 .pc.out{filter:grayscale(.9);opacity:.5}
+.pc.lo{grid-column:1/-1;background:linear-gradient(110deg,#3a3016,#272930 62%);box-shadow:inset 0 0 0 1.5px #f5c33b}
+.pc.lo .im{background:rgba(0,0,0,.25)}
+.pc.lo h3{color:#ffd970}
+.bd.lob{font-size:10px;line-height:1.05;letter-spacing:.02em}.bd.lob small{font-size:8px}
 .foot{padding-top:12px}
 .foot .bb{width:100%}
 
@@ -173,6 +177,21 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 .sr b{font-size:18px;font-weight:700;display:block;line-height:calc(1.2em + 1px)}
 .sr span{font-size:14px;color:var(--g600)}
 .sr.top b{color:#c98a00}
+.sr.lo{background:linear-gradient(110deg,#3a3016,#22242b);box-shadow:inset 0 0 0 1.5px #f5c33b}
+.sr.lo b{color:#ffd970}
+.lotag{width:88px;flex:none;aspect-ratio:191/108;border-radius:4px;background:#111;border:1.5px solid #f5c33b;color:#f5c33b;font-weight:800;font-size:13px;line-height:1.05;display:grid;place-content:center;text-align:center;letter-spacing:.06em}
+.lob2{position:relative;width:min(88vw,380px);border-radius:28px;padding:30px 22px 20px;text-align:center;background:linear-gradient(160deg,#3a3016,#1c1d23 58%);box-shadow:0 0 0 2px #f5c33b,0 0 60px rgba(245,195,59,.45);animation:lopop .7s cubic-bezier(.2,1.4,.4,1) both;overflow:hidden}
+.lob2::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(255,214,120,.16) 0 5deg,transparent 5deg 22.5deg);animation:spin 10s linear infinite}
+.lob2>*{position:relative}
+.lt1{font-size:36px;font-weight:800;letter-spacing:.08em;line-height:1.1;background:linear-gradient(90deg,#c98a00,#ffe28a,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lt2{color:#f5c33b;font-weight:600;font-size:15px;margin:6px 0 14px}
+.lim{width:150px;height:150px;margin:0 auto 12px;display:grid;place-items:center;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+.lim img,.lim svg{width:100%;height:100%;object-fit:contain}
+.lob2 b{display:block;font-size:22px;line-height:calc(1.3em + 1px);font-weight:700;margin-bottom:4px}
+.lob2 p{margin:0 0 18px;color:var(--g600);font-size:14px}
+.lob2 .bb{width:100%}
+@keyframes lopop{0%{transform:scale(.4);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
 .sbox .bb{width:100%}
 
 /* settings */
@@ -309,6 +328,10 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 </div>
 </div>
 
+<div class="ov" id="lo" hidden><div class="lob2" role="dialog" aria-modal="true" aria-labelledby="loh">
+<div class="lt1" id="loh">LAST ONE</div><div class="lt2">라스트원상 당첨!</div><div class="lim" id="loim"></div><b id="lon"></b><p>마지막 쿠지를 뽑아서 받는 특별한 상이에요</p><button class="bb" id="lok">결과 보기</button>
+</div></div>
+
 <div class="ov" id="sm" hidden>
 <div class="sbox" role="dialog" aria-modal="true" aria-labelledby="sh">
 <h2 id="sh">뽑기 결과</h2>
@@ -356,8 +379,8 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 <script>
 {
 const LET=['A','B','C','D','E','F','G','H','J'],DEFC={A:1,B:2,C:3,D:2,E:2,F:6,G:18,H:18,J:18},DEFT='어떤 상이 남아 있는지\n지금 바로 확인해 보세요';
-const DEFN={A:'피규어',B:'피규어',C:'피규어',D:'머그컵',E:'키링',F:'타월',G:'아크릴 스탠드',H:'캔뱃지',J:'스티커'};
-const KIND={A:'fig',B:'fig',C:'fig',D:'mug',E:'key',F:'towel',G:'acr',H:'badge',J:'stk'};
+const DEFN={A:'피규어',B:'피규어',C:'피규어',D:'머그컵',E:'키링',F:'타월',G:'아크릴 스탠드',H:'캔뱃지',J:'스티커',LO:'스페셜 피규어'};
+const KIND={A:'fig',B:'fig',C:'fig',D:'mug',E:'key',F:'towel',G:'acr',H:'badge',J:'stk',LO:'fig'};
 const ART={
 fig:'<ellipse cx="30" cy="55" rx="18" ry="4" fill="#c7cbf3"/><path d="M21 53L25 33H35L39 53Z" fill="#f4a988"/><rect x="23" y="23" width="14" height="13" rx="4" fill="#7d8af0"/><circle cx="30" cy="15" r="9" fill="#ffe0c7"/><path d="M21 14c0-9 18-9 18 0-3-3-6-4-9-4s-6 1-9 4z" fill="#5a4636"/><circle cx="27" cy="16" r="1.2" fill="#333"/><circle cx="33" cy="16" r="1.2" fill="#333"/>',
 mug:'<rect x="13" y="18" width="27" height="32" rx="6" fill="#fff" stroke="#9aa3f0" stroke-width="2"/><path d="M40 25h5a6 6 0 0 1 0 13h-5" fill="none" stroke="#9aa3f0" stroke-width="3"/><rect x="17" y="27" width="19" height="11" rx="3" fill="#f7b48c"/>',
@@ -376,7 +399,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
 const fresh=()=>{const cnt={};for(const l of LET)cnt[l]=C.counts[l]|0;return{pool:LET.flatMap(l=>Array(cnt[l]).fill(l)),opened:{},cnt}};
-const fix=s=>{if(s&&Array.isArray(s.pool)&&s.opened){if(!s.cnt)s.cnt={...DEFC};return s}return null};
+const fix=s=>{if(s&&Array.isArray(s.pool)&&s.opened){if(!s.cnt)s.cnt={...DEFC};if(s.lo==null&&!s.pool.length)s.lo=1;return s}return null};
 const T=()=>LET.reduce((a,l)=>a+(S.cnt[l]|0),0);
 const PR=()=>LET.filter(l=>S.cnt[l]>0).map(l=>[l,S.cnt[l]]);
 const ctot=()=>LET.reduce((a,l)=>a+(C.counts[l]|0),0);
@@ -411,7 +434,8 @@ function drawStart(){
 }
 function drawStatus(){
   $('left').textContent=`${S.pool.length}/${T()}`;$('kname').textContent=`쿠지 ${T()}판`;
-  $('peg').innerHTML=PR().map(([l,n])=>{const r=left(l);
+  const lo=`<div class="pc lo${S.lo?' out':''}"><div class="im">${pic('LO')}</div><small>마지막 1장을 뽑은 분께 드려요</small><h3>라스트원상 ${esc(nm('LO'))}</h3><div class="rm">잔여량<b>${S.lo?0:1}</b></div><div class="bd lob">LAST<small>ONE</small></div></div>`;
+  $('peg').innerHTML=lo+PR().map(([l,n])=>{const r=left(l);
     return `<div class="pc${r?'':' out'}"><div class="im">${pic(l)}</div><small>쿠지 ${T()}판</small><h3>${l}상 ${esc(nm(l))}</h3><div class="seg">${Array.from({length:n},(_,i)=>i<n-r?`<i class="x">${l}</i>`:'<i></i>').join('')}</div><div class="rm">잔여량<b>${r}</b></div><div class="bd">${l}<small>상</small></div></div>`}).join('');
   $('go').disabled=!S.pool.length;
   $('go').textContent=S.pool.length?'뽑기 시작':'모두 소진되었어요';
@@ -456,6 +480,8 @@ $('pick').addEventListener('click',()=>{
   if(sel.size!==need)return;
   Q=[...sel].sort((a,b)=>a-b);
   for(const i of Q){const l=S.pool.splice(rnd(S.pool.length),1)[0];S.opened[i]=l}
+  // this draw took the very last ticket: the last-one prize comes with it
+  LB=!S.pool.length;if(LB)S.lo=1;
   save();audio();startPeel();
 });
 
@@ -525,7 +551,7 @@ function tick(){
 }
 
 /* ---------- peel ---------- */
-const N=16,SHOW=95,AUTO=90;let introT,J=[],P=0,phase='idle',drag=null,anim=0,Q=[],qi=0;
+const N=16,SHOW=95,AUTO=90;let LB=false,introT,J=[],P=0,phase='idle',drag=null,anim=0,Q=[],qi=0;
 const cv=$('cv'),flap=$('flap'),fw=$('fw'),card=$('card'),lt=$('lt');
 function reveal(){if(lt.classList.contains('on'))return;lt.classList.add('on');lt.classList.remove('pop');void lt.getBBox();lt.classList.add('pop')}
 function setP(p){
@@ -560,7 +586,7 @@ function showRes(){
   const l=S.opened[Q[qi]],big=TOP.includes(l);
   $('rl').textContent=l+'상';$('rn').textContent=nm(l);
   $('res').hidden=false;$('msg').hidden=true;$('ob').hidden=true;$('nb').hidden=false;
-  $('next').textContent=qi<Q.length-1?'다음 쿠지':'결과 보기';
+  $('next').textContent=qi<Q.length-1?'다음 쿠지':LB?'라스트원상 받기':'결과 보기';
   $('pst').classList.toggle('win',big);
   chime(big);
   if(big)confetti();
@@ -591,18 +617,25 @@ card.addEventListener('pointermove',e=>{
 const up=()=>{if(!drag)return;drag=null;if(phase==='peel'&&P>50)autoTo100()};
 card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
 $('one').addEventListener('click',()=>{audio();if(phase==='idle'||phase==='peel')autoTo100()});
-$('all').addEventListener('click',()=>{audio();summary()});
-$('next').addEventListener('click',()=>{if(qi<Q.length-1){qi++;showCard()}else summary()});
-function summary(){
+$('all').addEventListener('click',()=>{audio();LB?lastOne():summary()});
+$('next').addEventListener('click',()=>{if(qi<Q.length-1){qi++;showCard()}else LB?lastOne():summary()});
+function lastOne(){
+  cancelAnimationFrame(anim);loSkip=phase!=='done';phase='done';
+  $('pl').hidden=true;$('loim').innerHTML=pic('LO');$('lon').textContent=nm('LO');$('lo').hidden=false;$('lok').focus();
+  chime(true);confetti();
+}
+let loSkip=false;
+$('lok').addEventListener('click',()=>{$('lo').hidden=true;summary(loSkip)});
+function summary(sk){
   cancelAnimationFrame(anim);
-  const skipped=phase!=='done';phase='done';
+  const skipped=sk??phase!=='done';phase='done';
   $('pl').hidden=true;
-  $('sl').innerHTML=Q.map(i=>{const l=S.opened[i];return `<div class="sr${TOP.includes(l)?' top':''}"><svg class="k" viewBox="0 0 191 108"><use href="#inside"/><text class="lt" x="29" y="79" text-anchor="middle">${l}</text></svg><div class="im">${pic(l)}</div><div><b>${l}상</b><span>${esc(nm(l))}</span></div></div>`}).join('');
+  $('sl').innerHTML=(LB?`<div class="sr lo"><div class="lotag">LAST<br>ONE</div><div class="im">${pic('LO')}</div><div><b>라스트원상</b><span>${esc(nm('LO'))}</span></div></div>`:'')+Q.map(i=>{const l=S.opened[i];return `<div class="sr${TOP.includes(l)?' top':''}"><svg class="k" viewBox="0 0 191 108"><use href="#inside"/><text class="lt" x="29" y="79" text-anchor="middle">${l}</text></svg><div class="im">${pic(l)}</div><div><b>${l}상</b><span>${esc(nm(l))}</span></div></div>`}).join('');
   $('sm').hidden=false;
   const big=Q.slice(skipped?qi:qi+1).some(i=>TOP.includes(S.opened[i]));
   if(big){chime(true);confetti()}
 }
-$('home').addEventListener('click',()=>{$('sm').hidden=true;Q=[];sel=new Set();go('start')});
+$('home').addEventListener('click',()=>{$('sm').hidden=true;Q=[];LB=false;sel=new Set();go('start')});
 
 /* ---------- settings ---------- */
 function cutBg(c,tol){
@@ -629,7 +662,7 @@ function drawSet(){
   $('price').value=C.price;
   $('title').value=C.title??DEFT;
   $('cnt').innerHTML=LET.map(l=>`<label>${l}<input type="number" inputmode="numeric" min="0" max="200" data-c="${l}" value="${C.counts[l]|0}" aria-label="${l}상 장수"></label>`).join('');cinfo();
-  $('pf').innerHTML=LET.map(l=>`<div class="fld"><div class="lb">${l}</div><input type="text" id="nm-${l}" value="${esc(nm(l))}" aria-label="${l}상 이름"><div class="th">${pic(l)}</div><label class="ub">사진<input type="file" accept="image/*" data-l="${l}" aria-label="${l}상 사진"></label>${C.imgs[l]?`<button class="db" data-del="${l}">지우기</button>`:''}</div>`).join('');
+  $('pf').innerHTML=[...LET,'LO'].map(l=>`<div class="fld"><div class="lb"${l==='LO'?' style="font-size:10px;line-height:1.05;text-align:center"':''}>${l==='LO'?'LAST<br>ONE':l}</div><input type="text" id="nm-${l}" value="${esc(nm(l))}" aria-label="${l===`LO`?`라스트원`:l}상 이름"><div class="th">${pic(l)}</div><label class="ub">사진<input type="file" accept="image/*" data-l="${l}" aria-label="${l===`LO`?`라스트원`:l}상 사진"></label>${C.imgs[l]?`<button class="db" data-del="${l}">지우기</button>`:''}</div>`).join('');
   $('lgth').innerHTML=logoHTML();$('chth').innerHTML=chrHTML();$('lgdel').hidden=!C.logo;$('chdel').hidden=!C.chr;
   $('bgs').innerHTML=C.bg.map((u,i)=>`<div><img src="${esc(u)}" alt=""><button data-bg="${i}" aria-label="이미지 지우기">×</button></div>`).join('');
 }
