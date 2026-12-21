@@ -147,6 +147,12 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 .res{display:grid;justify-items:center;gap:4px;text-align:center;animation:up .4s ease-out}
 .res b{font-size:40px;line-height:calc(1.1em + 1px);font-weight:800;letter-spacing:-.02em}
 .res span{color:var(--g600);font-size:16px;font-weight:500}
+.res.wait{visibility:hidden;animation:none}
+.ri{width:min(38vw,150px);height:min(18vh,140px);margin:6px 0 4px;display:grid;place-items:center}
+.ri img,.ri svg{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.ri img{border-radius:12px}
+/* definite row height, so tall photos shrink to fit instead of overflowing */
+.ri,.lim,.pc .im,.th,.logo,.mq span{grid-template:minmax(0,1fr)/minmax(0,1fr)}
 .chip{display:none;font-size:14px;font-weight:600;color:#f5c33b;background:rgba(245,195,59,.16);border-radius:20px;padding:5px 12px;margin-bottom:4px}
 .win .chip{display:inline-block;animation:pop2 .6s cubic-bezier(.2,1.6,.4,1)}
 .win .res b{background:linear-gradient(90deg,#c98a00,#f5c33b,#c98a00);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -172,7 +178,7 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 .sl{display:grid;gap:8px;max-height:58vh;overflow-y:auto;margin-bottom:16px;text-align:start}
 .sr{display:flex;align-items:center;gap:12px;background:var(--g50);border-radius:16px;padding:8px 12px}
 .sr svg.k{width:88px;flex:none}
-.sr .im{width:40px;height:40px;flex:none}
+.sr .im{width:60px;height:60px;flex:none}
 .sr .im img,.sr .im svg{width:100%;height:100%;object-fit:contain}
 .sr b{font-size:18px;font-weight:700;display:block;line-height:calc(1.2em + 1px)}
 .sr span{font-size:14px;color:var(--g600)}
@@ -325,7 +331,7 @@ button:focus-visible{outline:3px solid #90c2ff;outline-offset:2px}
 <svg class="hint" id="hint" viewBox="0 0 191 108"><circle cx="13" cy="54" r="10" fill="none" stroke="#3182f6" stroke-width="2.6"/><path class="ar" d="M24 54H72M64 47L72 54L64 61" fill="none" stroke="#3182f6" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </div>
 <div class="num" id="num"></div>
-<div class="res" id="res" hidden><span class="chip">상위상 당첨!</span><b id="rl"></b><span id="rn"></span></div>
+<div class="res" id="res" hidden><span class="chip">상위상 당첨!</span><b id="rl"></b><div class="ri" id="ri"></div><span id="rn"></span></div>
 <div class="btns" id="ob"><button class="gb2" id="all">모두 오픈</button><button class="bb" id="one">개별 오픈</button></div>
 <div class="btns" id="nb" hidden><button class="bb" id="next">다음 쿠지</button></div>
 </div>
@@ -396,7 +402,7 @@ const logoHTML=()=>C.logo?`<img src="${esc(C.logo)}" alt="로고">`:'<svg viewBo
 const MASC='<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M20 50q-13-4-11-17M100 50q13-4 11-17" stroke="#ffb547" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="20" y="10" width="80" height="80" rx="16" fill="url(#cg)"/><rect x="20" y="10" width="80" height="80" rx="16" fill="url(#sheen)"/><path d="M28 27h64" stroke="#fff" stroke-opacity=".6" stroke-dasharray="4 4" stroke-width="2"/><circle cx="47" cy="44" r="4.6" fill="#5a3410"/><circle cx="73" cy="44" r="4.6" fill="#5a3410"/><circle cx="48.6" cy="42.4" r="1.5" fill="#fff"/><circle cx="74.6" cy="42.4" r="1.5" fill="#fff"/><path d="M53 54q7 6 14 0" stroke="#5a3410" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="38" cy="53" r="4" fill="#ff8f8f" opacity=".6"/><circle cx="82" cy="53" r="4" fill="#ff8f8f" opacity=".6"/></svg>';
 const chrHTML=()=>C.chr?`<img src="${esc(C.chr)}" alt="">`:MASC;
 const art=k=>`<svg viewBox="0 0 60 60">${ART[k]}</svg>`;
-const KEY='kuji70-v1',CKEY='kuji70-cfg',MKEY='kuji70-mute',TOP='AB';
+const KEY='kuji70-v1',CKEY='kuji70-cfg',MKEY='kuji70-mute',TOP='ABC';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
@@ -556,7 +562,7 @@ function tick(){
 }
 
 /* ---------- peel ---------- */
-const N=16,SHOW=95,AUTO=90;let LB=false,introT,J=[],P=0,phase='idle',drag=null,anim=0,Q=[],qi=0;
+const N=16,SHOW=95,AUTO=90;let LB=false,auto=false,autoT,finT,introT,J=[],P=0,phase='idle',drag=null,anim=0,Q=[],qi=0;
 const cv=$('cv'),flap=$('flap'),fw=$('fw'),card=$('card'),lt=$('lt');
 function reveal(){if(lt.classList.contains('on'))return;lt.classList.add('on');lt.classList.remove('pop');void lt.getBBox();lt.classList.add('pop')}
 function setP(p){
@@ -568,7 +574,7 @@ function setP(p){
   flap.style.left=(P-w)+'%';flap.style.width=w+'%';
   if(P>=SHOW)reveal();
 }
-function startPeel(){qi=0;$('pl').hidden=false;showCard()}
+function startPeel(){qi=0;auto=false;$('pl').hidden=false;showCard()}
 function showCard(){
   cancelAnimationFrame(anim);
   J=Array.from({length:N+1},()=>(Math.random()-.5)*2.6);
@@ -577,7 +583,7 @@ function showCard(){
   lt.classList.remove('on','pop');lt.textContent=S.opened[Q[qi]];
   fw.classList.remove('gone');cv.style.display='';setP(0);
   $('num').innerHTML=`<b>${qi+1}</b> / ${Q.length}`;
-  $('hint').style.display='';$('msg').hidden=false;$('res').hidden=true;$('ob').hidden=false;$('nb').hidden=true;
+  fillRes();$('hint').style.display=auto?'none':'';$('msg').hidden=auto;$('res').hidden=!auto;$('res').classList.toggle('wait',auto);$('ob').hidden=auto;$('nb').hidden=!auto;$('next').className=auto?'gb2':'bb';if(auto)$('next').textContent='건너뛰기';
   $('pst').classList.remove('win');
   phase='intro';card.classList.remove('intro');void card.offsetWidth;card.classList.add('intro');
   clearTimeout(introT);introT=setTimeout(()=>{card.classList.remove('intro');if(phase==='intro')phase='idle'},reduce?0:870);
@@ -585,16 +591,18 @@ function showCard(){
 function finish(){
   if(phase==='done')return;phase='done';
   setP(100);fw.classList.add('gone');
-  setTimeout(()=>{if(phase!=='done')return;cv.style.display='none';showRes()},380);
+  finT=setTimeout(()=>{if(phase!=='done')return;cv.style.display='none';showRes()},380);
 }
+function fillRes(){const l=S.opened[Q[qi]];$('rl').textContent=l+'상';$('ri').innerHTML=pic(l);$('rn').textContent=nm(l)}
 function showRes(){
   const l=S.opened[Q[qi]],big=TOP.includes(l);
-  $('rl').textContent=l+'상';$('rn').textContent=nm(l);
-  $('res').hidden=false;$('msg').hidden=true;$('ob').hidden=true;$('nb').hidden=false;
-  $('next').textContent=qi<Q.length-1?'다음 쿠지':LB?'라스트원상 받기':'결과 보기';
+  fillRes();$('res').classList.remove('wait');$('res').hidden=false;$('msg').hidden=true;$('ob').hidden=true;$('nb').hidden=false;
+  $('next').className=auto?'gb2':'bb';
+  $('next').textContent=auto?'건너뛰기':qi<Q.length-1?'다음 쿠지':LB?'라스트원상 받기':'결과 보기';
   $('pst').classList.toggle('win',big);
   chime(big);
   if(big)confetti();
+  if(auto)autoT=setTimeout(autoNext,big?2200:Q.length>20?700:1100);
 }
 function autoTo100(){
   phase='auto';$('hint').style.display='none';
@@ -604,7 +612,7 @@ function autoTo100(){
   anim=requestAnimationFrame(step);
 }
 card.addEventListener('pointerdown',e=>{
-  if(phase!=='idle'&&phase!=='peel')return;
+  if(auto||(phase!=='idle'&&phase!=='peel'))return;
   audio();phase='peel';$('hint').style.display='none';
   drag={ox:e.clientX,op:P,x:e.clientX,t:performance.now()};card.setPointerCapture(e.pointerId);
 });
@@ -622,8 +630,22 @@ card.addEventListener('pointermove',e=>{
 const up=()=>{if(!drag)return;drag=null;if(phase==='peel'&&P>50)autoTo100()};
 card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
 $('one').addEventListener('click',()=>{audio();if(phase==='idle'||phase==='peel')autoTo100()});
-$('all').addEventListener('click',()=>{audio();LB?lastOne():summary()});
-$('next').addEventListener('click',()=>{if(qi<Q.length-1){qi++;showCard()}else LB?lastOne():summary()});
+// "open all": opens the chosen tickets one after another in board order
+function endPeel(){auto=false;clearTimeout(autoT);clearTimeout(finT);LB?lastOne():summary()}
+function autoStep(){
+  if(!auto)return;
+  if(phase==='intro'){autoT=setTimeout(autoStep,60);return}
+  if(phase==='idle'||phase==='peel')autoTo100();
+}
+function autoNext(){if(!auto)return;if(qi<Q.length-1){qi++;showCard();autoStep()}else endPeel()}
+$('all').addEventListener('click',()=>{
+  if(auto)return;
+  audio();auto=true;drag=null;
+  $('hint').style.display='none';$('msg').hidden=true;$('res').hidden=false;$('res').classList.add('wait');
+  $('ob').hidden=true;$('nb').hidden=false;$('next').className='gb2';$('next').textContent='건너뛰기';
+  autoStep();
+});
+$('next').addEventListener('click',()=>{if(!auto&&qi<Q.length-1){qi++;showCard()}else endPeel()});
 function lastOne(){
   cancelAnimationFrame(anim);loSkip=phase!=='done';phase='done';
   $('pl').hidden=true;$('loim').innerHTML=pic('LO');$('lon').textContent=nm('LO');$('lo').hidden=false;$('lok').focus();
